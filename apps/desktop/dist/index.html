@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grammar Checker</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #f5f7fb;
+      color: #111827;
+    }
+    .wrap {
+      max-width: 900px;
+      margin: 24px auto;
+      padding: 16px;
+    }
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 16px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.05);
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 24px;
+    }
+    p {
+      margin: 0 0 16px;
+      color: #4b5563;
+    }
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      border-radius: 8px;
+      border: 1px solid #d1d5db;
+      padding: 10px 12px;
+      font-size: 14px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    .row {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    input[type="text"] {
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+    button {
+      border: 1px solid #1d4ed8;
+      background: #2563eb;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 8px 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+    button.secondary {
+      background: #ffffff;
+      color: #1f2937;
+      border-color: #d1d5db;
+    }
+    pre {
+      margin-top: 14px;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 12px;
+      overflow: auto;
+      min-height: 120px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card">
+      <h1>Grammar Checker</h1>
+      <p>Simple test UI for Tauri backend commands (`health_v1` and `check_text_v1`).</p>
+
+      <textarea id="textInput">this is teh sample text.</textarea>
+
+      <div class="row">
+        <label for="languageInput">Language:</label>
+        <input id="languageInput" type="text" value="en-US">
+        <button id="healthBtn" class="secondary">Health</button>
+        <button id="checkBtn">Check Text</button>
+      </div>
+
+      <pre id="output">Ready.</pre>
+    </div>
+  </div>
+
+  <script>
+    function getInvoke() {
+      if (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke) {
+        return window.__TAURI__.core.invoke;
+      }
+      if (window.__TAURI_INTERNALS__ && window.__TAURI_INTERNALS__.invoke) {
+        return window.__TAURI_INTERNALS__.invoke;
+      }
+      throw new Error("Tauri invoke API is not available in this frontend.");
+    }
+
+    function writeOutput(data) {
+      const output = document.getElementById("output");
+      output.textContent = typeof data === "string" ? data : JSON.stringify(data, null, 2);
+    }
+
+    async function runHealth() {
+      try {
+        const invoke = getInvoke();
+        const result = await invoke("health_v1");
+        writeOutput({ command: "health_v1", result });
+      } catch (error) {
+        writeOutput({ command: "health_v1", error: String(error) });
+      }
+    }
+
+    async function runCheck() {
+      try {
+        const invoke = getInvoke();
+        const text = document.getElementById("textInput").value;
+        const language = document.getElementById("languageInput").value || null;
+
+        const result = await invoke("check_text_v1", {
+          request: { text, language }
+        });
+        writeOutput({ command: "check_text_v1", result });
+      } catch (error) {
+        writeOutput({ command: "check_text_v1", error: String(error) });
+      }
+    }
+
+    document.getElementById("healthBtn").addEventListener("click", runHealth);
+    document.getElementById("checkBtn").addEventListener("click", runCheck);
+  </script>
+</body>
+</html>

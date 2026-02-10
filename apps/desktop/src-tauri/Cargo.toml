@@ -1,0 +1,13 @@
+[package]
+name = "grammar_checker_desktop"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+grammar_adapters = { path = "../../../crates/adapters" }
+grammar_api_contracts = { path = "../../../crates/api_contracts" }
+grammar_core = { path = "../../../crates/core" }
+tauri = { workspace = true }
+
+[build-dependencies]
+tauri-build = { version = "2" }
